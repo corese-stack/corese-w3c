@@ -1,227 +1,294 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Corese - W3C Conformance Dashboard</title>
-  <meta name="description" content="W3C RDF 1.1, RDF-Canon, and JSON-LD standards conformance benchmarks, test reports, and EARL 1.0 RDF export for Corese.">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>W3C Conformance · Corese</title>
+  <meta name="description" content="W3C RDF 1.1, RDF-Canon, RDFa, SPARQL, and JSON-LD standards conformance benchmarks, test reports, and EARL 1.0 RDF export for Corese.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inria+Sans:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Modular stylesheets shared with corese-benchmark (cascade order preserved) -->
+  <link rel="stylesheet" href="css/00-base.css?v=4">
+  <link rel="stylesheet" href="css/10-header.css?v=4">
+  <link rel="stylesheet" href="css/50-dashboard.css?v=4">
+  <link rel="stylesheet" href="css/60-w3c.css?v=8">
+  <script>
+    (() => {
+      const raw = localStorage.getItem('corese-theme-mode');
+      const mode = raw === 'auto' ? 'system' : (raw || 'system');
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let resolved = mode;
+      if (mode === 'system') {
+        resolved = systemDark ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = resolved;
+    })();
+  </script>
 </head>
 <body>
-  <div class="app-wrapper">
-    <header class="page-header">
-      <div class="header-top-row">
-        <div class="brand-group">
-          <h1 class="main-title">Corese</h1>
-          <span class="badge-tag">W3C Conformance</span>
-          <div class="version-control">
-            <label for="version-select" class="sr-only">Benchmark Version</label>
-            <select id="version-select" class="form-select select-sm" aria-label="Select benchmark version">
-              <option value="latest">v5.0.0-SNAPSHOT (latest)</option>
-            </select>
-          </div>
-        </div>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <nav class="brand" aria-label="Main navigation">
+        <!-- Corese official logo -->
+        <a class="brand__logo" href="https://project.inria.fr/corese/" target="_blank" rel="noopener" title="Official Corese portal (Inria)">
+          <img src="assets/logo/corese.svg" alt="Corese" class="brand__logo-img">
+        </a>
 
-        <div class="header-controls">
-          <div class="meta-tags" id="header-meta">
-            <a class="meta-tag meta-link" id="meta-commit" href="#" target="_blank" rel="noopener" title="View commit on GitHub">Commit ...</a>
-            <span class="meta-tag" id="meta-date">...</span>
-          </div>
+        <!-- Suite root: Corese -->
+        <a class="brand__root" href="https://project.inria.fr/corese/" target="_blank" rel="noopener" title="Corese Project">
+          Corese
+        </a>
 
-          <div class="download-group" aria-label="Download conformance reports">
-            <a class="btn-download" id="download-json" href="./data/w3c-report.json" download title="Download raw benchmark metrics in JSON format">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="12" y1="18" x2="12" y2="12"></line>
-                <line x1="9" y1="15" x2="12" y2="18"></line>
-                <line x1="15" y1="15" x2="12" y2="18"></line>
-              </svg>
-              <span>JSON</span>
-            </a>
-            <a class="btn-download" id="download-earl" href="./data/earl-report.ttl" download title="Download W3C EARL 1.0 + PROV-O RDF Turtle report">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="18" cy="5" r="3"></circle>
-                <circle cx="6" cy="12" r="3"></circle>
-                <circle cx="18" cy="19" r="3"></circle>
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-              </svg>
-              <span>EARL 1.0 (.ttl)</span>
-            </a>
-          </div>
+        <!-- Breadcrumb separator -->
+        <span class="brand__sep" aria-hidden="true">/</span>
 
-          <button id="theme-toggle" class="theme-btn" title="Theme: Auto (System) - Click to toggle" aria-label="Toggle color theme (Auto, Light, Dark)">
-            <svg id="icon-auto" class="theme-icon" viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-              <line x1="8" y1="21" x2="16" y2="21"></line>
-              <line x1="12" y1="17" x2="12" y2="21"></line>
-            </svg>
-            <svg id="icon-moon" class="theme-icon" viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none" style="display: none;" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-            <svg id="icon-sun" class="theme-icon" viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none" style="display: none;" aria-hidden="true">
-              <circle cx="12" cy="12" r="5"></circle>
-              <line x1="12" y1="1" x2="12" y2="3"></line>
-              <line x1="12" y1="21" x2="12" y2="23"></line>
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-              <line x1="1" y1="12" x2="3" y2="12"></line>
-              <line x1="21" y1="12" x2="23" y2="12"></line>
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        <!-- Active suite tool switcher: W3C Conformance ▾ -->
+        <div class="menu">
+          <button class="menu__trigger" type="button" aria-expanded="false" aria-controls="suite-menu" title="Switch to another tool in the Corese Suite">
+            <span class="menu__label">W3C Conformance</span>
+            <svg class="menu__chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
+
+          <ul class="menu__list" id="suite-menu" aria-label="Corese Suite" hidden>
+            <li><a class="menu__item" href="https://github.com/corese-stack/corese-core" target="_blank" rel="noopener">Corese Core</a></li>
+            <li><a class="menu__item" href="https://corese.inria.fr/" target="_blank" rel="noopener">Corese Server</a></li>
+            <li><a class="menu__item" href="https://github.com/corese-stack/corese-command" target="_blank" rel="noopener">Corese Command</a></li>
+            <li><a class="menu__item" href="https://github.com/corese-stack/corese-gui" target="_blank" rel="noopener">Corese GUI</a></li>
+            <li class="menu__divider" aria-hidden="true"></li>
+            <li><a class="menu__item" href="https://corese-stack.github.io/corese-benchmark/" target="_blank" rel="noopener">Benchmark</a></li>
+            <li><a class="menu__item is-active" href="./" aria-current="page">W3C Conformance</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Right actions: GitHub & Theme -->
+      <div class="topbar__actions">
+        <!-- Project GitHub link -->
+        <a class="topbar__action-btn" href="https://github.com/corese-stack/corese-w3c" target="_blank" rel="noopener" aria-label="Source code on GitHub (corese-w3c)" title="Source code on GitHub (corese-w3c)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          <span class="sr-only">GitHub</span>
+        </a>
+
+        <!-- Theme switcher button (System / Light / Dark) -->
+        <button class="topbar__action-btn theme-toggle" type="button" data-theme-mode="system" aria-label="Theme: System (automatic)" title="Theme: System (automatic)">
+          <!-- System icon (monitor) -->
+          <svg class="theme-toggle__icon theme-toggle__icon--system" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="8.5" rx="1.5"/>
+            <path d="M5.5 14h5M8 11v3"/>
+          </svg>
+          <!-- Light icon (sun) -->
+          <svg class="theme-toggle__icon theme-toggle__icon--light" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="3.25"/>
+            <path d="M8 1.5v1.5M8 13v1.5M1.5 8h1.5M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/>
+          </svg>
+          <!-- Dark icon (moon) -->
+          <svg class="theme-toggle__icon theme-toggle__icon--dark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.5 9.2A5.5 5.5 0 1 1 6.8 2.5a4.5 4.5 0 0 0 6.7 6.7z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-main" id="dashboard-main">
+    <!-- Collapsible Protocol, Provenance & Reproducibility Tile -->
+    <details class="protocol-tile" id="protocol-tile">
+      <summary class="protocol-tile__summary">
+        <span class="protocol-title">Conformance Protocol, Provenance &amp; Reproducibility</span>
+        <span class="protocol-summary-meta" id="protocol-summary-meta">Loading provenance…</span>
+        <span class="protocol-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="protocol-body">
+        <div class="protocol-section">
+          <h4 class="protocol-section-title">1. Scoring &amp; EARL 1.0 Methodology</h4>
+          <p class="protocol-note">
+            Official W3C manifest entries are executed dynamically via JUnit 5 against Corese and serialized into both JSON and validated W3C EARL 1.0 + PROV-O Turtle reports.
+          </p>
+          <dl class="protocol-facts" id="protocol-scoring-facts"></dl>
+          <div class="protocol-links-row">
+            <a class="protocol-link exclusions-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/W3C_TEST_EXCLUSIONS.md" target="_blank" rel="noopener">Exclusions Policy&nbsp;↗</a>
+            <a class="protocol-link earl-spec-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/EARL_REPORT.md" target="_blank" rel="noopener">EARL 1.0 Profile Spec&nbsp;↗</a>
+            <a class="protocol-link" id="download-json" href="./data/w3c-report.json" download title="Download raw conformance report in JSON format">Download report (.json)&nbsp;⤓</a>
+            <a class="protocol-link" id="download-earl" href="./data/earl-report.ttl" download title="Download W3C EARL 1.0 + PROV-O RDF Turtle report">Download EARL 1.0 (.ttl)&nbsp;⤓</a>
+          </div>
+        </div>
+
+        <div class="protocol-section">
+          <h4 class="protocol-section-title">2. Reproducibility</h4>
+          <p class="protocol-note">
+            Check out <code>corese-core</code> and <code>corese-w3c</code> side by side (at the commits listed below for exact reproduction), then run inside <code>corese-w3c</code> to execute the full harness and validate the EARL 1.0 report:
+          </p>
+          <div class="protocol-cmd-box">
+            <code>./gradlew test; ./gradlew validateEarlReport</code>
+            <button type="button" class="btn-copy-cmd" id="btn-copy-repro" data-copy-cmd="./gradlew test; ./gradlew validateEarlReport">Copy</button>
+          </div>
+          <div class="protocol-version-row" id="protocol-version-row" hidden>
+            <label for="version-select">Report version:</label>
+            <div class="version-control">
+              <select id="version-select" class="form-select select-sm" aria-label="Select benchmark version">
+                <option value="latest">v5.0.0-SNAPSHOT (latest)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="protocol-section">
+          <h4 class="protocol-section-title">3. Tested Engine &amp; Runtime Environment</h4>
+          <p class="protocol-note">
+            Exact Corese engine build, storage backend, harness commit, and JVM environment recorded for this conformance run:
+          </p>
+          <dl class="protocol-facts" id="protocol-env-facts"></dl>
         </div>
       </div>
+    </details>
 
-      <p class="main-desc">Specification compliance reports and test suites execution results for <a href="https://github.com/corese-stack/corese-core" target="_blank" rel="noopener">Corese Engine</a>.</p>
-    </header>
-
-    <main class="page-main">
-      <!-- High Level Metrics Overview -->
-      <section class="summary-section">
+    <!-- Conformance Overview -->
+    <section class="dashboard-section" aria-labelledby="heading-overview">
+      <div class="section-header">
+        <h1 class="w3c-section-title" id="heading-overview">W3C Conformance Overview</h1>
+        <div class="section-meta" id="overview-meta">-</div>
+      </div>
+      <div class="section-body">
         <div class="metrics-grid">
-          <div class="metric-block" data-status="all">
-            <button type="button" class="metric-filter-btn" data-status="all" title="Filter by All Tests" aria-pressed="false">
-              <span class="metric-label">Total Tests</span>
-              <span class="metric-num" id="val-total">-</span>
-            </button>
-            <span class="metric-note">11 standard suites</span>
-          </div>
-          <div class="metric-block" data-status="PASSED">
-            <button type="button" class="metric-filter-btn" data-status="PASSED" title="Filter by Passed Tests" aria-pressed="false">
-              <span class="metric-label">Passed</span>
-              <span class="metric-num text-success" id="val-passed">-</span>
-            </button>
-            <span class="metric-note" id="val-pass-rate">-%</span>
-          </div>
-          <div class="metric-block" data-status="FAILED">
-            <button type="button" class="metric-filter-btn" data-status="FAILED" title="Filter by Failures" aria-pressed="false">
-              <span class="metric-label">Failures</span>
-              <span class="metric-num text-danger" id="val-failed">0</span>
-            </button>
-            <span class="metric-note" id="val-failed-note"><a class="exclusions-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/W3C_TEST_EXCLUSIONS.md#known-failures-and-discrepancies" target="_blank" rel="noopener">See rationale</a></span>
-          </div>
-          <div class="metric-block" data-status="UNTESTED">
-            <button type="button" class="metric-filter-btn" data-status="UNTESTED" title="Filter by Untested Tests" aria-pressed="false">
-              <span class="metric-label">Untested</span>
-              <span class="metric-num text-warning" id="val-untested">-</span>
-            </button>
-            <span class="metric-note"><a class="exclusions-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/W3C_TEST_EXCLUSIONS.md#untested-tests" target="_blank" rel="noopener">See rationale</a></span>
-          </div>
-          <div class="metric-block" data-status="INAPPLICABLE">
-            <button type="button" class="metric-filter-btn" data-status="INAPPLICABLE" title="Filter by Inapplicable Tests" aria-pressed="false">
-              <span class="metric-label">Inapplicable</span>
-              <span class="metric-num text-inapplicable" id="val-inapplicable">-</span>
-            </button>
-            <span class="metric-note"><a class="exclusions-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/W3C_TEST_EXCLUSIONS.md#inapplicable-tests" target="_blank" rel="noopener">See rationale</a></span>
-          </div>
-          <div class="metric-block" data-status="CANT_TELL">
-            <button type="button" class="metric-filter-btn" data-status="CANT_TELL" title="Filter by Cannot Tell Tests" aria-pressed="false">
-              <span class="metric-label">Cannot Tell</span>
-              <span class="metric-num text-cant-tell" id="val-cant-tell">0</span>
-            </button>
-            <span class="metric-note"><a class="exclusions-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/W3C_TEST_EXCLUSIONS.md#cannot-tell-tests" target="_blank" rel="noopener">See rationale</a></span>
-          </div>
+          <button type="button" class="metric-block" data-status="all" title="Show all test cases" aria-pressed="false">
+            <span class="metric-label">Total</span>
+            <span class="metric-num" id="val-total">-</span>
+            <span class="metric-note" id="val-suites-count">- W3C suites</span>
+          </button>
+          <button type="button" class="metric-block" data-status="PASSED" title="Filter by Passed tests" aria-pressed="false">
+            <span class="metric-label">Passed</span>
+            <span class="metric-num text-success" id="val-passed">-</span>
+            <span class="metric-note" id="val-pass-rate">-</span>
+          </button>
+          <button type="button" class="metric-block" data-status="FAILED" title="Filter by Failed tests" aria-pressed="false">
+            <span class="metric-label">Failed</span>
+            <span class="metric-num text-danger" id="val-failed">0</span>
+            <span class="metric-note" id="val-failed-note">-</span>
+          </button>
+          <button type="button" class="metric-block" data-status="UNTESTED" title="Filter by Untested tests" aria-pressed="false">
+            <span class="metric-label">Untested</span>
+            <span class="metric-num text-warning is-zero" id="val-untested">-</span>
+            <span class="metric-note" id="val-untested-note">-</span>
+          </button>
+          <button type="button" class="metric-block" data-status="INAPPLICABLE" title="Filter by Inapplicable tests" aria-pressed="false">
+            <span class="metric-label">Inapplicable</span>
+            <span class="metric-num text-inapplicable" id="val-inapplicable">-</span>
+            <span class="metric-note" id="val-inapplicable-note">-</span>
+          </button>
+          <button type="button" class="metric-block" data-status="CANT_TELL" title="Filter by Cannot Tell tests" aria-pressed="false">
+            <span class="metric-label">Cannot Tell</span>
+            <span class="metric-num text-cant-tell" id="val-cant-tell">0</span>
+            <span class="metric-note" id="val-cant-tell-note">-</span>
+          </button>
         </div>
         <div class="global-meter" id="global-meter" title="Overall Conformance Breakdown">
           <!-- Populated dynamically by JS -->
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Specifications Grid -->
-      <section class="content-section">
-        <div class="section-title-row">
-          <h2 class="section-heading">Supported Specifications</h2>
-          <span class="section-hint">Select a suite to filter results</span>
+    <!-- Supported Specifications Grid -->
+    <section class="dashboard-section" aria-labelledby="heading-specs">
+      <div class="section-header">
+        <div class="section-header__left">
+          <h2 class="w3c-section-title" id="heading-specs">Supported Specifications</h2>
+          <span class="section-meta" id="specs-meta">-</span>
         </div>
+        <fieldset class="filter-group" id="suite-sort-group" aria-label="Sort specifications">
+          <button type="button" class="filter-btn active" data-suite-sort="family" aria-pressed="true">By family</button>
+          <button type="button" class="filter-btn" data-suite-sort="issues" aria-pressed="false">Issues first</button>
+        </fieldset>
+      </div>
+      <div class="section-body">
         <div class="suites-list" id="suites-grid">
           <!-- Populated dynamically by JS -->
         </div>
-      </section>
-
-      <!-- Tests Table Explorer -->
-      <section class="content-section">
-        <div class="section-title-row">
-          <h2 class="section-heading">Test Results</h2>
-          <div class="section-heading-actions">
-            <span class="section-hint" id="explorer-count">0 tests</span>
-            <button class="btn-reset-filters" id="btn-reset-filters" style="display: none;">Reset Filters</button>
-          </div>
-        </div>
-
-        <div class="table-toolbar">
-          <div class="search-group">
-            <label for="search-input" class="filter-label">Search</label>
-            <div class="search-input-wrapper">
-              <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input type="search" id="search-input" autocomplete="off" placeholder="Filter tests..." aria-label="Search tests (Press / to focus)">
-              <kbd class="search-kbd" aria-hidden="true" title="Press / to focus search">/</kbd>
-            </div>
-          </div>
-
-          <div class="filter-actions">
-            <label for="suite-select" class="sr-only">Filter by specification</label>
-            <select id="suite-select" class="form-select" aria-label="Filter by specification">
-              <option value="all">All Specifications</option>
-            </select>
-
-            <div class="filter-group" id="status-pills">
-              <button class="filter-btn active" data-status="all">All</button>
-              <button class="filter-btn" data-status="PASSED">Passed</button>
-              <button class="filter-btn" data-status="FAILED">Failed</button>
-              <button class="filter-btn" data-status="UNTESTED">Untested</button>
-              <button class="filter-btn" data-status="INAPPLICABLE">Inapplicable</button>
-              <button class="filter-btn" data-status="CANT_TELL">Cannot Tell</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="table-wrapper">
-          <table class="report-table" id="tests-table">
-            <thead>
-              <tr>
-                <th style="width: 120px;">Status</th>
-                <th style="width: 175px;">Specification</th>
-                <th>Test Case</th>
-                <th style="width: 90px; text-align: right;">Time</th>
-                <th style="width: 70px; text-align: center;">Details</th>
-              </tr>
-            </thead>
-            <tbody id="tests-table-body">
-              <tr>
-                <td colspan="5" class="empty-state">Loading test results...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-
-      </section>
-    </main>
-
-    <footer class="page-footer">
-      <div class="footer-links">
-        <a href="https://project.inria.fr/corese/" target="_blank" rel="noopener">Corese Project</a>
-        <span>&bull;</span>
-        <a href="https://team.inria.fr/wimmics/" target="_blank" rel="noopener">Inria Wimmics</a>
-        <span>&bull;</span>
-        <a class="exclusions-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/W3C_TEST_EXCLUSIONS.md" target="_blank" rel="noopener">Exclusions Policy</a>
-        <span>&bull;</span>
-        <a class="earl-spec-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/EARL_REPORT.md" target="_blank" rel="noopener">EARL Profile Spec</a>
-        <span>&bull;</span>
-        <button type="button" class="btn-footer-link" id="legal-btn">Legal &amp; Privacy</button>
-        <span>&bull;</span>
-        <a href="https://github.com/corese-stack/corese-w3c" target="_blank" rel="noopener">Repository</a>
       </div>
-    </footer>
-  </div>
+    </section>
+
+    <!-- Test Results Explorer -->
+    <section class="dashboard-section" id="section-results" aria-labelledby="heading-results">
+      <div class="section-header">
+        <div class="section-header__left">
+          <h2 class="w3c-section-title" id="heading-results">Test Results</h2>
+          <span class="w3c-active-filter" id="active-filter-badge" hidden></span>
+        </div>
+        <div class="section-meta">
+          <span id="explorer-count">0 tests</span>
+          <button class="btn-reset-filters" id="btn-reset-filters" type="button" hidden>Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="w3c-toolbar">
+        <div class="search-group">
+          <label for="search-input" class="filter-label">Search</label>
+          <div class="search-input-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="search-input" autocomplete="off" placeholder="Filter tests..." aria-label="Search tests (Press / to focus)">
+            <kbd class="search-kbd" aria-hidden="true" title="Press / to focus search">/</kbd>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <label for="suite-select" class="sr-only">Filter by specification</label>
+          <select id="suite-select" class="form-select" aria-label="Filter by specification">
+            <option value="all">All Specifications</option>
+          </select>
+
+          <fieldset class="filter-group" id="status-pills" aria-label="Filter by status">
+            <button type="button" class="filter-btn active" data-status="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-btn" data-status="PASSED" aria-pressed="false">Passed</button>
+            <button type="button" class="filter-btn" data-status="FAILED" aria-pressed="false">Failed</button>
+            <button type="button" class="filter-btn" data-status="UNTESTED" aria-pressed="false">Untested</button>
+            <button type="button" class="filter-btn" data-status="INAPPLICABLE" aria-pressed="false">Inapplicable</button>
+            <button type="button" class="filter-btn" data-status="CANT_TELL" aria-pressed="false">Cannot Tell</button>
+          </fieldset>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table report-table" id="tests-table">
+          <thead>
+            <tr>
+              <th style="width: 120px;">Status</th>
+              <th style="width: 175px;">Specification</th>
+              <th>Test Case</th>
+              <th class="text-right" style="width: 90px;">Time</th>
+              <th class="text-center" style="width: 76px;">Details</th>
+            </tr>
+          </thead>
+          <tbody id="tests-table-body">
+            <tr>
+              <td colspan="5" class="empty-state">Loading test results...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <div class="footer-links">
+      <a href="https://project.inria.fr/corese/" target="_blank" rel="noopener">Corese Project</a>
+      <span aria-hidden="true">&bull;</span>
+      <a href="https://team.inria.fr/wimmics/" target="_blank" rel="noopener">Inria Wimmics</a>
+      <span aria-hidden="true">&bull;</span>
+      <a class="exclusions-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/W3C_TEST_EXCLUSIONS.md" target="_blank" rel="noopener">Exclusions Policy</a>
+      <span aria-hidden="true">&bull;</span>
+      <a class="earl-spec-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/EARL_REPORT.md" target="_blank" rel="noopener">EARL Profile Spec</a>
+      <span aria-hidden="true">&bull;</span>
+      <button type="button" class="btn-footer-link" id="legal-btn">Legal &amp; Privacy</button>
+      <span aria-hidden="true">&bull;</span>
+      <a href="https://github.com/corese-stack/corese-w3c" target="_blank" rel="noopener">Repository</a>
+    </div>
+  </footer>
 
   <!-- Test Detail Modal -->
   <dialog id="test-modal" class="modal-window" aria-labelledby="modal-title">
@@ -235,43 +302,40 @@
       </div>
 
       <div class="modal-content-body">
-        <div class="info-row">
-          <span class="info-label">Specification Suite</span>
-          <span class="info-value" id="modal-suite">-</span>
+        <div class="modal-meta-strip">
+          <span><strong id="modal-suite">-</strong></span>
+          <span id="modal-test-type-wrap"><span class="modal-meta-sep" aria-hidden="true">&bull;</span> <span class="font-mono" id="modal-test-type">-</span></span>
+          <span class="modal-meta-sep" aria-hidden="true">&bull;</span>
+          <span class="font-mono" id="modal-duration">-</span>
         </div>
-        <div class="info-row">
+        <div class="info-row" id="modal-display-name-group" hidden>
           <span class="info-label">Full Display Name</span>
           <div class="info-code" id="modal-display-name">-</div>
         </div>
-        <div class="info-row" id="modal-description-group" style="display: none;">
+        <div class="info-row" id="modal-description-group" hidden>
           <span class="info-label">Description</span>
           <div class="info-value" id="modal-description">-</div>
         </div>
-        <div class="info-row" id="modal-test-type-group" style="display: none;">
-          <span class="info-label">Test Type</span>
-          <span class="info-value font-mono" id="modal-test-type">-</span>
+        <div class="info-box" id="modal-test-uri-group">
+          <div class="info-box__header">
+            <span class="info-label">Test Case IRI</span>
+            <button class="info-box__action" id="modal-copy-uri-btn" type="button">Copy IRI</button>
+          </div>
+          <div class="info-box__body font-mono" id="modal-test-uri">-</div>
         </div>
-        <div class="info-row" id="modal-test-uri-group">
-          <span class="info-label">Test Case IRI</span>
-          <div class="info-code font-mono" id="modal-test-uri" style="word-break: break-all;">-</div>
-        </div>
-        <div class="info-row" id="modal-skip-reason-group" style="display: none;">
+        <div class="info-row" id="modal-skip-reason-group" hidden>
           <span class="info-label">Diagnostic &amp; Rationale</span>
           <div class="info-callout warning" id="modal-skip-reason">-</div>
         </div>
-        <div class="info-row" id="modal-error-group" style="display: none;">
+        <div class="info-row" id="modal-error-group" hidden>
           <span class="info-label">Failure Message</span>
           <div class="info-callout danger" id="modal-error">-</div>
-        </div>
-        <div class="info-row" id="modal-duration-group">
-          <span class="info-label">Duration</span>
-          <span class="info-value font-mono" id="modal-duration">-</span>
         </div>
         <div class="info-row" id="modal-fixtures-group">
           <span class="info-label">W3C Test Fixtures</span>
           <div class="info-links" id="modal-fixtures">-</div>
         </div>
-        <div class="info-row" id="modal-fixture-preview-group" style="display: none;">
+        <div class="info-row" id="modal-fixture-preview-group" hidden>
           <span class="info-label" id="modal-fixture-preview-title">Fixture Preview</span>
           <pre class="info-code modal-preview-code" id="modal-fixture-preview-content"></pre>
         </div>
@@ -281,75 +345,75 @@
         </div>
       </div>
 
-      <div class="modal-bottom split">
-        <button class="btn btn-sm" id="modal-copy-uri-btn" type="button">Copy Test IRI</button>
-        <button class="btn btn-sm" id="modal-ok-btn" type="button">Close</button>
+      <div class="modal-bottom">
+        <button class="btn btn-sm btn-primary" id="modal-ok-btn" type="button">Close</button>
       </div>
     </div>
   </dialog>
- 
+
   <!-- Legal & Privacy Modal -->
   <dialog id="legal-modal" class="modal-window" aria-labelledby="legal-title">
     <div class="modal-inner">
       <div class="modal-top">
         <div class="modal-title-box">
           <h3 id="legal-title">Legal Notice &amp; Privacy Policy</h3>
-         </div>
-         <button class="modal-close-icon" id="legal-close-btn" type="button" aria-label="Close dialog">&times;</button>
-       </div>
- 
-       <div class="modal-content-body">
-         <div class="info-row">
-           <span class="info-label">Éditeur / Publisher</span>
-           <div class="info-value">
-             <strong>Inria</strong> (Institut National de Recherche en Sciences et Technologies du Numérique)<br>
-             Centre Inria d'Université Côte d'Azur &mdash; Équipe-projet commune <strong>Wimmics</strong> (Inria, CNRS, Université Côte d'Azur / I3S)<br>
-             2004 route des Lucioles, BP 93, 06902 Sophia Antipolis Cedex, France<br>
-             Contact : <a href="https://team.inria.fr/wimmics/contact/" target="_blank" rel="noopener">team.inria.fr/wimmics/contact</a>
-           </div>
-         </div>
-         <div class="info-row">
-           <span class="info-label">Directeur de publication</span>
-           <div class="info-value">
-             Le représentant légal d'Inria &mdash; <em>Responsable d'équipe-projet :</em> Catherine Faron
-           </div>
-         </div>
-         <div class="info-row">
-           <span class="info-label">Hébergement / Hosting</span>
-           <div class="info-value">
-             <strong>GitHub Pages</strong> &mdash; GitHub Inc.<br>
-             88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA
-           </div>
-         </div>
-         <div class="info-row">
-           <span class="info-label">Données personnelles &amp; Cookies (RGPD / CNIL)</span>
-           <div class="info-callout info">
-             Ce site statique ne collecte aucune donnée personnelle, ne dépose aucun cookie traceur ou publicitaire, et n'utilise aucun service tiers d'analyse d'audience.<br>
-             Le stockage local de votre navigateur (<code>localStorage</code>) est employé exclusivement pour mémoriser votre préférence de thème d'affichage (Clair, Sombre ou Automatique).
-           </div>
-         </div>
-         <div class="info-row">
-           <span class="info-label">Propriété intellectuelle &amp; Licences</span>
-           <div class="info-value">
-             Le moteur <strong>Corese</strong> est un logiciel libre distribué sous licence <strong>CeCILL-C</strong>.<br>
-             Les suites de tests et spécifications normatives associées sont la propriété du <strong>W3C&reg;</strong> (World Wide Web Consortium) sous licence <a href="https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document" target="_blank" rel="noopener">W3C Software and Document Notice and License</a>.
-           </div>
-         </div>
-         <div class="info-row">
-           <span class="info-label">Accessibilité numérique (RGAA)</span>
-           <div class="info-value">
-             Ce site est conçu conformément aux standards du web moderne (HTML5 sémantique, WCAG 2.1 / RGAA) avec gestion du contraste, navigation clavier et support des lecteurs d'écran.
-           </div>
-         </div>
-       </div>
- 
-       <div class="modal-bottom">
-         <button class="btn btn-sm btn-primary" id="legal-ok-btn" type="button">Close</button>
-       </div>
+        </div>
+        <button class="modal-close-icon" id="legal-close-btn" type="button" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <div class="modal-content-body">
+        <div class="info-row">
+          <span class="info-label">Éditeur / Publisher</span>
+          <div class="info-value">
+            <strong>Inria</strong> (Institut National de Recherche en Sciences et Technologies du Numérique)<br>
+            Centre Inria d'Université Côte d'Azur &mdash; Équipe-projet commune <strong>Wimmics</strong> (Inria, CNRS, Université Côte d'Azur / I3S)<br>
+            2004 route des Lucioles, BP 93, 06902 Sophia Antipolis Cedex, France<br>
+            Contact : <a href="https://team.inria.fr/wimmics/contact/" target="_blank" rel="noopener">team.inria.fr/wimmics/contact</a>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Directeur de publication</span>
+          <div class="info-value">
+            Le représentant légal d'Inria &mdash; <em>Responsable d'équipe-projet :</em> Catherine Faron
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Hébergement / Hosting</span>
+          <div class="info-value">
+            <strong>GitHub Pages</strong> &mdash; GitHub Inc.<br>
+            88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Données personnelles &amp; Cookies (RGPD / CNIL)</span>
+          <div class="info-callout info">
+            Ce site statique ne collecte aucune donnée personnelle, ne dépose aucun cookie traceur ou publicitaire, et n'utilise aucun service tiers d'analyse d'audience.<br>
+            Le stockage local de votre navigateur (<code>localStorage</code>) est employé exclusivement pour mémoriser votre préférence de thème d'affichage (Système, Clair ou Sombre).
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Propriété intellectuelle &amp; Licences</span>
+          <div class="info-value">
+            Le moteur <strong>Corese</strong> est un logiciel libre distribué sous licence <strong>CeCILL-C</strong>.<br>
+            Les suites de tests et spécifications normatives associées sont la propriété du <strong>W3C&reg;</strong> (World Wide Web Consortium) sous licence <a href="https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document" target="_blank" rel="noopener">W3C Software and Document Notice and License</a>.
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Accessibilité numérique (RGAA)</span>
+          <div class="info-value">
+            Ce site est conçu conformément aux standards du web moderne (HTML5 sémantique, WCAG 2.1 / RGAA) avec gestion du contraste, navigation clavier et support des lecteurs d'écran.
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-bottom">
+        <button class="btn btn-sm btn-primary" id="legal-ok-btn" type="button">Close</button>
+      </div>
     </div>
   </dialog>
 
+  <script src="js/topbar.js?v=4"></script>
   <script src="data/report-data.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
