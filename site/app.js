@@ -268,12 +268,6 @@
   const modalTestUri = document.getElementById("modal-test-uri");
   const modalCopyUriBtn = document.getElementById("modal-copy-uri-btn");
 
-  // Legal Modal Elements
-  const legalModal = document.getElementById("legal-modal");
-  const legalBtn = document.getElementById("legal-btn");
-  const legalCloseBtn = document.getElementById("legal-close-btn");
-  const legalOkBtn = document.getElementById("legal-ok-btn");
-
   // =========================================================================
   // Shared Utilities
   // =========================================================================
@@ -1460,19 +1454,6 @@
   function initModals() {
     bindModalDismiss(modal, [modalCloseBtn, modalOkBtn], onTestModalDismiss);
     bindCopyButton(modalCopyUriBtn, () => currentModalTest?.testUri || "", "Copy IRI");
-
-    const onLegalDismiss = () => {
-      if (window.location.hash === "#legal") {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-      }
-    };
-    bindModalDismiss(legalModal, [legalCloseBtn, legalOkBtn], onLegalDismiss);
-    if (legalBtn) {
-      legalBtn.addEventListener("click", () => {
-        showDialog(legalModal);
-        history.replaceState(null, "", "#legal");
-      });
-    }
   }
 
   // =========================================================================
@@ -1551,19 +1532,8 @@
           closeDialog(modal);
           onTestModalDismiss();
         }
-        if (legalModal?.open) closeDialog(legalModal);
         return;
       }
-      if (rawHash === "legal") {
-        if (currentModalTest) {
-          closeDialog(modal);
-          onTestModalDismiss();
-        }
-        showDialog(legalModal);
-        applyFilters();
-        return;
-      }
-      if (legalModal?.open) closeDialog(legalModal);
 
       const params = new URLSearchParams(rawHash);
       applyUrlFilterParams(params);
@@ -1575,7 +1545,7 @@
   }
 
   function isAnyModalOpen() {
-    return Boolean(modal?.open || legalModal?.open);
+    return Boolean(document.querySelector("dialog[open]"));
   }
 
   function isTypingInInput(target) {

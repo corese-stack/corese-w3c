@@ -9,10 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inria+Sans:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <!-- Modular stylesheets shared with corese-benchmark (cascade order preserved) -->
-  <link rel="stylesheet" href="css/00-base.css?v=4">
-  <link rel="stylesheet" href="css/10-header.css?v=4">
-  <link rel="stylesheet" href="css/50-dashboard.css?v=4">
-  <link rel="stylesheet" href="css/60-w3c.css?v=8">
+  <link rel="stylesheet" href="css/00-base.css?v=10">
+  <link rel="stylesheet" href="css/10-header.css?v=10">
+  <link rel="stylesheet" href="css/50-dashboard.css?v=10">
+  <link rel="stylesheet" href="css/60-w3c.css?v=10">
+  <link rel="stylesheet" href="css/80-footer.css?v=10">
   <script>
     (() => {
       const raw = localStorage.getItem('corese-theme-mode');
@@ -274,21 +275,14 @@
     </section>
   </main>
 
-  <footer class="page-footer">
-    <div class="footer-links">
-      <a href="https://project.inria.fr/corese/" target="_blank" rel="noopener">Corese Project</a>
-      <span aria-hidden="true">&bull;</span>
-      <a href="https://team.inria.fr/wimmics/" target="_blank" rel="noopener">Inria Wimmics</a>
-      <span aria-hidden="true">&bull;</span>
-      <a class="exclusions-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/W3C_TEST_EXCLUSIONS.md" target="_blank" rel="noopener">Exclusions Policy</a>
-      <span aria-hidden="true">&bull;</span>
-      <a class="earl-spec-link" href="https://github.com/corese-stack/corese-w3c/blob/develop/docs/EARL_REPORT.md" target="_blank" rel="noopener">EARL Profile Spec</a>
-      <span aria-hidden="true">&bull;</span>
-      <button type="button" class="btn-footer-link" id="legal-btn">Legal &amp; Privacy</button>
-      <span aria-hidden="true">&bull;</span>
-      <a href="https://github.com/corese-stack/corese-w3c" target="_blank" rel="noopener">Repository</a>
-    </div>
-  </footer>
+  <footer
+    class="corese-footer"
+    data-repo-url="https://github.com/corese-stack/corese-w3c"
+    data-extra-links='[{"label":"Exclusions Policy","href":"https://github.com/corese-stack/corese-w3c/blob/develop/docs/W3C_TEST_EXCLUSIONS.md","className":"exclusions-link"},{"label":"EARL Profile Spec","href":"https://github.com/corese-stack/corese-w3c/blob/develop/docs/EARL_REPORT.md","className":"earl-spec-link"}]'
+    data-extra-license="W3C® test suites and specifications are governed by the"
+    data-extra-license-link-label="W3C Software and Document Notice and License"
+    data-extra-license-link-url="https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document"
+  ></footer>
 
   <!-- Test Detail Modal -->
   <dialog id="test-modal" class="modal-window" aria-labelledby="modal-title">
@@ -351,69 +345,9 @@
     </div>
   </dialog>
 
-  <!-- Legal & Privacy Modal -->
-  <dialog id="legal-modal" class="modal-window" aria-labelledby="legal-title">
-    <div class="modal-inner">
-      <div class="modal-top">
-        <div class="modal-title-box">
-          <h3 id="legal-title">Legal Notice &amp; Privacy Policy</h3>
-        </div>
-        <button class="modal-close-icon" id="legal-close-btn" type="button" aria-label="Close dialog">&times;</button>
-      </div>
-
-      <div class="modal-content-body">
-        <div class="info-row">
-          <span class="info-label">Éditeur / Publisher</span>
-          <div class="info-value">
-            <strong>Inria</strong> (Institut National de Recherche en Sciences et Technologies du Numérique)<br>
-            Centre Inria d'Université Côte d'Azur &mdash; Équipe-projet commune <strong>Wimmics</strong> (Inria, CNRS, Université Côte d'Azur / I3S)<br>
-            2004 route des Lucioles, BP 93, 06902 Sophia Antipolis Cedex, France<br>
-            Contact : <a href="https://team.inria.fr/wimmics/contact/" target="_blank" rel="noopener">team.inria.fr/wimmics/contact</a>
-          </div>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Directeur de publication</span>
-          <div class="info-value">
-            Le représentant légal d'Inria &mdash; <em>Responsable d'équipe-projet :</em> Catherine Faron
-          </div>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Hébergement / Hosting</span>
-          <div class="info-value">
-            <strong>GitHub Pages</strong> &mdash; GitHub Inc.<br>
-            88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA
-          </div>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Données personnelles &amp; Cookies (RGPD / CNIL)</span>
-          <div class="info-callout info">
-            Ce site statique ne collecte aucune donnée personnelle, ne dépose aucun cookie traceur ou publicitaire, et n'utilise aucun service tiers d'analyse d'audience.<br>
-            Le stockage local de votre navigateur (<code>localStorage</code>) est employé exclusivement pour mémoriser votre préférence de thème d'affichage (Système, Clair ou Sombre).
-          </div>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Propriété intellectuelle &amp; Licences</span>
-          <div class="info-value">
-            Le moteur <strong>Corese</strong> est un logiciel libre distribué sous licence <strong>CeCILL-C</strong>.<br>
-            Les suites de tests et spécifications normatives associées sont la propriété du <strong>W3C&reg;</strong> (World Wide Web Consortium) sous licence <a href="https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document" target="_blank" rel="noopener">W3C Software and Document Notice and License</a>.
-          </div>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Accessibilité numérique (RGAA)</span>
-          <div class="info-value">
-            Ce site est conçu conformément aux standards du web moderne (HTML5 sémantique, WCAG 2.1 / RGAA) avec gestion du contraste, navigation clavier et support des lecteurs d'écran.
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-bottom">
-        <button class="btn btn-sm btn-primary" id="legal-ok-btn" type="button">Close</button>
-      </div>
-    </div>
-  </dialog>
-
-  <script src="js/topbar.js?v=4"></script>
+  <script src="js/topbar.js?v=10"></script>
+  <script src="js/footer.js?v=10"></script>
   <script src="data/report-data.js"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
