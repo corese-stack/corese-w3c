@@ -590,8 +590,6 @@
     const coreVer = core.version ? `Corese ${core.version}` : "Corese";
     const coreShort = shortSha(core.commit);
     const parts = [coreShort ? `${coreVer} (${coreShort})` : coreVer, formatStorageLabel(storage)];
-    const dur = numeric(meta.durationSeconds);
-    if (dur != null) parts.push(`${dur.toFixed(1)}s`);
     const gen = formatGeneratedAt(meta.generatedAt);
     if (gen) parts.push(`Generated ${gen}`);
     protocolSummaryMeta.textContent = parts.join(" · ");
