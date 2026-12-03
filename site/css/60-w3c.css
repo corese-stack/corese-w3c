@@ -1294,9 +1294,6 @@
 		width: 100%;
 		overflow-x: auto;
 	}
-	#suite-sort-group {
-		width: auto;
-	}
 	.metrics-grid {
 		grid-template-columns: repeat(2, 1fr);
 	}

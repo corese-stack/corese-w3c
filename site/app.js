@@ -199,7 +199,6 @@
 
   let currentSuite = "all";
   let currentStatus = "all";
-  let suiteSortMode = "family";
   let searchQuery = "";
   let currentModalTest = null;
   let isSyncingHash = false;
@@ -213,7 +212,6 @@
   const btnCopyRepro = document.getElementById("btn-copy-repro");
   const overviewMeta = document.getElementById("overview-meta");
   const specsMeta = document.getElementById("specs-meta");
-  const suiteSortGroup = document.getElementById("suite-sort-group");
   const activeFilterBadge = document.getElementById("active-filter-badge");
   const downloadJson = document.getElementById("download-json");
   const downloadEarl = document.getElementById("download-earl");
@@ -798,36 +796,8 @@
     return SPEC_META[suite.id]?.order ?? 999;
   }
 
-  function suiteIssueBucket(failCount, otherCount) {
-    if (failCount > 0) return 0;
-    if (otherCount > 0) return 1;
-    return 2;
-  }
-
-  function suiteNonPassCount(suite) {
-    return (numeric(suite.untested ?? suite.skipped) || 0)
-      + (numeric(suite.cantTell) || 0)
-      + (numeric(suite.inapplicable) || 0);
-  }
-
-  function compareSuitesByIssues(a, b) {
-    const aFail = numeric(a.failed) || 0;
-    const bFail = numeric(b.failed) || 0;
-    const aBucket = suiteIssueBucket(aFail, suiteNonPassCount(a));
-    const bBucket = suiteIssueBucket(bFail, suiteNonPassCount(b));
-    if (aBucket !== bBucket) return aBucket - bBucket;
-    if (aFail !== bFail) return bFail - aFail;
-    const aRate = numeric(a.passRate) ?? 100;
-    const bRate = numeric(b.passRate) ?? 100;
-    if (aRate !== bRate) return aRate - bRate;
-    return suiteFamilyOrder(a) - suiteFamilyOrder(b);
-  }
-
-  function sortedSuites(mode = suiteSortMode) {
+  function sortedSuites() {
     const suites = [...visibleSuites()];
-    if (mode === "issues") {
-      return suites.sort(compareSuitesByIssues);
-    }
     return suites.sort((a, b) => {
       const orderDiff = suiteFamilyOrder(a) - suiteFamilyOrder(b);
       if (orderDiff !== 0) return orderDiff;
@@ -934,7 +904,7 @@
 
   function populateSuiteSelect() {
     suiteSelect.innerHTML = `<option value="all">All Specifications (${allTests.length})</option>`;
-    sortedSuites("family").forEach(suite => {
+    sortedSuites().forEach(suite => {
       const opt = document.createElement("option");
       opt.value = suite.id;
       opt.textContent = `${suite.name} (${suite.total})`;
@@ -1323,22 +1293,6 @@
         const btn = e.target.closest(".suite-toggle-btn");
         const suiteId = btn?.dataset.suiteId || e.target.closest(".suite-item")?.dataset.suiteId;
         if (suiteId) toggleSuiteSelection(suiteId);
-      });
-    }
-
-    if (suiteSortGroup) {
-      suiteSortGroup.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-suite-sort]");
-        if (!btn) return;
-        const mode = btn.dataset.suiteSort;
-        if (mode === suiteSortMode) return;
-        suiteSortMode = mode;
-        suiteSortGroup.querySelectorAll("[data-suite-sort]").forEach(b => {
-          const isActive = b.dataset.suiteSort === suiteSortMode;
-          b.classList.toggle("active", isActive);
-          b.setAttribute("aria-pressed", isActive ? "true" : "false");
-        });
-        renderSuitesGrid();
       });
     }
   }
